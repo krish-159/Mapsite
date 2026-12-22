@@ -49,22 +49,3 @@ export async function saveSite({ ownerId, ownerName, websiteContent, apifyData, 
     return { saved: false, error: error.message };
   }
 }
-
-/**
- * List the sites this owner has built, newest first.
- * Returns [] when the API is unreachable.
- */
-export async function listSites(ownerId) {
-  try {
-    const response = await fetchWithTimeout(
-      `${API_BASE}/api/sites?ownerId=${encodeURIComponent(ownerId)}`
-    );
-    if (!response.ok) throw new Error(`API answered HTTP ${response.status}`);
-
-    const data = await response.json();
-    return Array.isArray(data.sites) ? data.sites : [];
-  } catch (error) {
-    console.warn("⚠️ Could not load saved sites:", error.message);
-    return [];
-  }
-}

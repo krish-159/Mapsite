@@ -17,6 +17,7 @@ that template's colours, layout and section order.
 client/                      the React app (Vite)
   src/pages/TemplateGalleryPage.jsx   the template picker (new screen)
   src/components/builder/AgencyPreview.jsx  renders a site in the chosen template
+  src/services/apiClient.js           API base URL + timeout, shared by the services
   src/services/templateService.js     reads templates from the API
   src/services/siteService.js         saves a generated site to the API
   src/services/apifyService.js        calls POST /api/scrape (no keys in the browser)
@@ -34,6 +35,7 @@ server/                      the API (Node + Express + Mongoose)
   routes/templates.js        the template endpoints (HTTP only)
   routes/sites.js            the saved-site endpoints (HTTP only)
   routes/business.js         POST /api/scrape and POST /api/generate (HTTP only)
+  services/geminiConfig.js            the Gemini model name, in one place
   services/businessDataService.js     Apify -> Gemini Search -> mock data
   services/websiteContentService.js   Gemini -> website JSON -> fallback content
   seed/seedTemplates.js      writes the five starter templates into MongoDB
@@ -287,7 +289,7 @@ connection string from **Database** → **Connect** → **Drivers** and put it i
 
 ---
 
-## 7. Notes
+## 8. Notes
 
 - `.env` files are git-ignored in both folders. `server/.env` holds the database
   password; `client/.env` holds the API URL and optional scraper keys.
