@@ -11,6 +11,7 @@
 // ============================================================
 
 import { GoogleGenAI } from "@google/genai";
+import { GEMINI_MODEL, readResponseText } from "./geminiConfig";
 
 // Initialize the Gemini client with our API key from the .env file.
 //
@@ -28,6 +29,29 @@ function getGeminiClient() {
   if (!env.VITE_GEMINI_KEY) return null;
   ai = new GoogleGenAI({ apiKey: env.VITE_GEMINI_KEY });
   return ai;
+}
+
+// Gemini answers 503 / "high demand" and sometimes 429 for a few seconds at a
+// time. One short retry turns that into a working demo instead of a fallback.
+const TRANSIENT = /50[0-9]|429|UNAVAILABLE|overloaded|high demand|quota/i;
+const RETRY_DELAY_MS = 1500;
+
+async function generateWithRetry(client, request, attempts = 2) {
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await client.models.generateContent(request);
+    } catch (error) {
+      lastError = error;
+      const message = String(error?.message || error);
+      if (attempt === attempts || !TRANSIENT.test(message)) throw error;
+      console.warn(`⚠️ Gemini busy (attempt ${attempt}), retrying in ${RETRY_DELAY_MS}ms`);
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    }
+  }
+
+  throw lastError;
 }
 
 // ============================================================
@@ -96,15 +120,15 @@ export async function generateWebsiteContent(businessData) {
 
     const prompt = buildGeminiPrompt(businessData);
 
-    const response = await client.models.generateContent({
-      model: "gemini-2.0-flash",
+    const response = await generateWithRetry(client, {
+      model: GEMINI_MODEL,
       contents: prompt,
       config: {
         responseMimeType: "application/json",
       },
     });
 
-    const rawText = response.text();
+    const rawText = readResponseText(response);
     console.log("✅ Gemini response received.");
 
     const cleanedText = rawText

@@ -13,6 +13,7 @@
 // ============================================================
 
 import { GoogleGenAI } from "@google/genai";
+import { GEMINI_MODEL, readResponseText } from "./geminiConfig";
 
 // Support both Vite (import.meta.env) and Node.js testing (process.env)
 let APIFY_TOKEN = "";
@@ -173,14 +174,14 @@ Search for this business online and gather ALL available information including:
 Be thorough and specific. Provide everything you find.`;
 
   const searchResponse = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
+    model: GEMINI_MODEL,
     contents: searchPrompt,
     config: {
       tools: [{ googleSearch: {} }],
     },
   });
 
-  const businessInfo = searchResponse.text();
+  const businessInfo = readResponseText(searchResponse);
   console.log("[Gemini Search] Got business info:", (businessInfo || "").substring(0, 200));
 
   if (!businessInfo || businessInfo.length < 50) {
@@ -191,7 +192,7 @@ Be thorough and specific. Provide everything you find.`;
 
   // ---- Step C: Structure the text into our data schema ----
   const structureResponse = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
+    model: GEMINI_MODEL,
     contents: `Convert the following business research into a structured JSON object.
 
 Research data:
@@ -229,7 +230,7 @@ Return ONLY a valid JSON object with this exact structure. Use null for any fiel
     },
   });
 
-  const rawText = structureResponse.text();
+  const rawText = readResponseText(structureResponse);
   const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
   const structured = JSON.parse(cleanText);
 
