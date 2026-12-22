@@ -162,85 +162,54 @@ async function fetchViaGeminiSearch(googleMapsUrl, update) {
   } catch (_) {}
 
   const searchTarget = businessHint || googleMapsUrl;
-  update(`🔍 Searching for "${searchTarget}" on Google...`);
+  update(`🔍 Asking Gemini about "${searchTarget}"...`);
 
-  // ---- Step B: Use Gemini with Google Search to find business info ----
-  const searchPrompt = `You are a business researcher. Search for information about this business from Google Maps.
+  // ---- Step B: ONE call, JSON straight back ----
+  // This used to be two calls with Google Search grounding. Grounding is not
+  // available on every key (it answers 429 RESOURCE_EXHAUSTED), and a grounded
+  // call plus a structuring call spent two requests from the same quota. One
+  // JSON-mode call does both jobs and costs half as much.
+  //
+  // Without live search the model only knows well-known businesses, so it is
+  // told to leave anything it is not sure about as null. A null field shows up
+  // as a missing section, never as an invented address or phone number.
+  const prompt = `You are a business researcher preparing data for a website builder.
 
+Business: "${searchTarget}"
 Google Maps URL: ${googleMapsUrl}
-Business hint from URL: "${searchTarget}"
 
-Search for this business online and gather ALL available information including:
-- Full business name
-- Type/category of business
-- Description/about
-- Phone number
-- Full address
-- Google rating and number of reviews
-- Opening hours for each day
-- Any customer reviews
-- Services offered
+Return what you actually know about this business. Rules:
+- Use null for any field you are not confident about. Never invent a phone number, an address, opening hours or a rating.
+- "title" must be the business name from the URL hint if you know nothing else.
+- "confidence" is "known" when this is a business you can describe accurately, or "name-only" when you only have the name.
 
-Be thorough and specific. Provide everything you find.`;
-
-  const searchResponse = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: searchPrompt,
-    config: {
-      tools: [{ googleSearch: {} }],
-    },
-  });
-
-  const businessInfo = readResponseText(searchResponse);
-  console.log("[Gemini Search] Got business info:", (businessInfo || "").substring(0, 200));
-
-  if (!businessInfo || businessInfo.length < 50) {
-    throw new Error("Gemini search returned insufficient data");
-  }
-
-  update("🧠 Structuring business data...");
-
-  // ---- Step C: Structure the text into our data schema ----
-  const structureResponse = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: `Convert the following business research into a structured JSON object.
-
-Research data:
-${businessInfo}
-
-Return ONLY a valid JSON object with this exact structure. Use null for any field you don't have data for:
-
+Return ONLY a valid JSON object:
 {
   "title": "Full business name",
   "subTitle": "Type of business (e.g. Dental Clinic, Restaurant)",
-  "description": "2-3 sentence description of the business",
-  "phone": "phone number as string or null",
-  "address": "Full street address or null",
-  "city": "City name or null",
-  "state": "State name or null",
-  "totalScore": rating as a number like 4.5 or null,
-  "reviewsCount": total review count as integer or null,
-  "categories": ["category1", "category2"],
-  "openingHours": [
-    {"day": "Monday", "hours": "10:00 AM - 6:00 PM"},
-    {"day": "Tuesday", "hours": "10:00 AM - 6:00 PM"}
-  ],
-  "reviews": [
-    {"name": "Reviewer Name", "stars": 5, "text": "Review text", "publishedAtDate": "2024-01-01"}
-  ],
+  "description": "2-3 sentence description, or null",
+  "phone": null,
+  "address": null,
+  "city": null,
+  "state": null,
+  "totalScore": null,
+  "reviewsCount": null,
+  "categories": ["category1"],
+  "openingHours": [],
+  "reviews": [],
   "imageUrls": [],
   "videoUrls": [],
-  "additionalInfo": {
-    "amenities": ["Amenity 1", "Amenity 2"],
-    "payments": ["Cash", "Cards"]
-  }
-}`,
-    config: {
-      responseMimeType: "application/json",
-    },
+  "additionalInfo": { "amenities": [], "payments": [] },
+  "confidence": "known or name-only"
+}`;
+
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL,
+    contents: prompt,
+    config: { responseMimeType: "application/json" },
   });
 
-  const rawText = readResponseText(structureResponse);
+  const rawText = readResponseText(response);
   const cleanText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
   const structured = JSON.parse(cleanText);
 
@@ -248,6 +217,10 @@ Return ONLY a valid JSON object with this exact structure. Use null for any fiel
   if (!structured.title || structured.title === "null") {
     throw new Error("Could not identify business from URL");
   }
+
+  // Say plainly which kind of answer this is, so the preview can be honest
+  // about a name-only result instead of dressing it up as scraped data.
+  structured.__partial = structured.confidence === "name-only";
 
   return structured;
 }
