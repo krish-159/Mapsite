@@ -1,0 +1,187 @@
+[
+  {
+    "slug": "midnight-luxe",
+    "name": "Midnight Luxe",
+    "category": "Fine Dining",
+    "description": "Dark charcoal canvas with gold accents, a split hero and a serif headline. Built for premium restaurants, lounges and bars.",
+    "palette": {
+      "primary": "#C9A227",
+      "secondary": "#7A5C12",
+      "accent": "#F3E4B3",
+      "background": "#0E1013",
+      "surface": "#171A20",
+      "text": "#F4F1EA",
+      "muted": "#9BA1AC"
+    },
+    "layout": {
+      "heroStyle": "split",
+      "navStyle": "minimal",
+      "serviceStyle": "list",
+      "galleryStyle": "masonry",
+      "radius": "4px",
+      "density": "spacious",
+      "headingFont": "'Playfair Display', Georgia, 'Times New Roman', serif",
+      "bodyFont": "'Inter', system-ui, -apple-system, sans-serif"
+    },
+    "sections": [
+      { "key": "hero", "title": null, "subtitle": null, "enabled": true },
+      { "key": "about", "title": "The House Story", "subtitle": null, "enabled": true },
+      { "key": "services", "title": "Signature Offerings", "subtitle": "A short, considered list rather than a long menu.", "enabled": true },
+      { "key": "gallery", "title": "Inside The Room", "subtitle": null, "enabled": true },
+      { "key": "reviews", "title": "Guest Notes", "subtitle": null, "enabled": true },
+      { "key": "hours", "title": "Reservations & Hours", "subtitle": null, "enabled": true },
+      { "key": "contact", "title": "Find The Door", "subtitle": null, "enabled": true }
+    ],
+    "previewImage": "/templates/midnight-luxe.svg",
+    "tags": ["dark", "premium", "restaurant"],
+    "isActive": true
+  },
+  {
+    "slug": "coastal-fresh",
+    "name": "Coastal Fresh",
+    "category": "Salon & Spa",
+    "description": "Airy white and teal, a centred hero and soft rounded cards. Reads calm and clinical enough for salons, spas and clinics.",
+    "palette": {
+      "primary": "#0E7C86",
+      "secondary": "#14A0A8",
+      "accent": "#FFE3D3",
+      "background": "#F6FBFA",
+      "surface": "#FFFFFF",
+      "text": "#123033",
+      "muted": "#5C7376"
+    },
+    "layout": {
+      "heroStyle": "centered",
+      "navStyle": "classic",
+      "serviceStyle": "cards",
+      "galleryStyle": "grid",
+      "radius": "18px",
+      "density": "cozy",
+      "headingFont": "'Poppins', 'Segoe UI', system-ui, sans-serif",
+      "bodyFont": "'Inter', system-ui, -apple-system, sans-serif"
+    },
+    "sections": [
+      { "key": "hero", "title": null, "subtitle": null, "enabled": true },
+      { "key": "services", "title": "Treatments", "subtitle": "Pick a service, we handle the rest.", "enabled": true },
+      { "key": "about", "title": "Our Space", "subtitle": null, "enabled": true },
+      { "key": "gallery", "title": "The Gallery", "subtitle": null, "enabled": true },
+      { "key": "reviews", "title": "What Guests Say", "subtitle": null, "enabled": true },
+      { "key": "hours", "title": "Opening Hours", "subtitle": null, "enabled": true },
+      { "key": "contact", "title": "Book Or Visit", "subtitle": null, "enabled": true }
+    ],
+    "previewImage": "/templates/coastal-fresh.svg",
+    "tags": ["light", "soft", "salon", "clinic"],
+    "isActive": true
+  },
+  {
+    "slug": "editorial-bold",
+    "name": "Editorial Bold",
+    "category": "Studio & Agency",
+    "description": "Magazine layout: hard edges, oversized serif type, offset hero and a red accent. Suits design studios, photographers and consultancies.",
+    "palette": {
+      "primary": "#111111",
+      "secondary": "#E23E2C",
+      "accent": "#FFF2E0",
+      "background": "#FFFFFF",
+      "surface": "#F4F1EC",
+      "text": "#111111",
+      "muted": "#6B6B6B"
+    },
+    "layout": {
+      "heroStyle": "offset",
+      "navStyle": "minimal",
+      "serviceStyle": "list",
+      "galleryStyle": "strip",
+      "radius": "0px",
+      "density": "compact",
+      "headingFont": "'DM Serif Display', Georgia, 'Times New Roman', serif",
+      "bodyFont": "'Inter', system-ui, -apple-system, sans-serif"
+    },
+    "sections": [
+      { "key": "hero", "title": null, "subtitle": null, "enabled": true },
+      { "key": "about", "title": "The Practice", "subtitle": null, "enabled": true },
+      { "key": "services", "title": "Capabilities", "subtitle": "What we are hired to do.", "enabled": true },
+      { "key": "gallery", "title": "Selected Work", "subtitle": null, "enabled": true },
+      { "key": "reviews", "title": "Client Words", "subtitle": null, "enabled": true },
+      { "key": "contact", "title": "Start A Project", "subtitle": null, "enabled": true },
+      { "key": "hours", "title": "Studio Hours", "subtitle": null, "enabled": false }
+    ],
+    "previewImage": "/templates/editorial-bold.svg",
+    "tags": ["editorial", "minimal", "studio"],
+    "isActive": true
+  },
+  {
+    "slug": "neighborhood-warmth",
+    "name": "Neighborhood Warmth",
+    "category": "Cafe & Bakery",
+    "description": "Cream and terracotta, a full-bleed banner hero and pill navigation. Feels local and friendly, good for cafes, bakeries and family stores.",
+    "palette": {
+      "primary": "#A63F1E",
+      "secondary": "#E08B3C",
+      "accent": "#FFE9C9",
+      "background": "#FFF8F0",
+      "surface": "#FFF1E2",
+      "text": "#2B1A12",
+      "muted": "#7A5B4A"
+    },
+    "layout": {
+      "heroStyle": "banner",
+      "navStyle": "pill",
+      "serviceStyle": "cards",
+      "galleryStyle": "masonry",
+      "radius": "10px",
+      "density": "cozy",
+      "headingFont": "'Fraunces', Georgia, serif",
+      "bodyFont": "'Inter', system-ui, -apple-system, sans-serif"
+    },
+    "sections": [
+      { "key": "hero", "title": null, "subtitle": null, "enabled": true },
+      { "key": "services", "title": "From Our Counter", "subtitle": "Baked and brewed every morning.", "enabled": true },
+      { "key": "gallery", "title": "A Look Around", "subtitle": null, "enabled": true },
+      { "key": "about", "title": "Our Little Story", "subtitle": null, "enabled": true },
+      { "key": "hours", "title": "Open Through The Week", "subtitle": null, "enabled": true },
+      { "key": "reviews", "title": "Regulars Say", "subtitle": null, "enabled": true },
+      { "key": "contact", "title": "Drop By", "subtitle": null, "enabled": true }
+    ],
+    "previewImage": "/templates/neighborhood-warmth.svg",
+    "tags": ["warm", "friendly", "cafe"],
+    "isActive": true
+  },
+  {
+    "slug": "tech-minimal",
+    "name": "Tech Minimal",
+    "category": "Professional Services",
+    "description": "Clean white with indigo accents, compact split hero and a bento services grid. Built for tech studios, consultants and service businesses.",
+    "palette": {
+      "primary": "#2B4BF2",
+      "secondary": "#6C7BFF",
+      "accent": "#E7EBFF",
+      "background": "#FFFFFF",
+      "surface": "#F5F7FF",
+      "text": "#0E1330",
+      "muted": "#5A6182"
+    },
+    "layout": {
+      "heroStyle": "split",
+      "navStyle": "pill",
+      "serviceStyle": "bento",
+      "galleryStyle": "grid",
+      "radius": "10px",
+      "density": "compact",
+      "headingFont": "'Inter Tight', 'Inter', system-ui, sans-serif",
+      "bodyFont": "'Inter', system-ui, -apple-system, sans-serif"
+    },
+    "sections": [
+      { "key": "hero", "title": null, "subtitle": null, "enabled": true },
+      { "key": "services", "title": "What We Do", "subtitle": "Scoped engagements, fixed deliverables.", "enabled": true },
+      { "key": "about", "title": "How We Work", "subtitle": null, "enabled": true },
+      { "key": "reviews", "title": "Client Feedback", "subtitle": null, "enabled": true },
+      { "key": "gallery", "title": "Recent Builds", "subtitle": null, "enabled": true },
+      { "key": "contact", "title": "Get In Touch", "subtitle": null, "enabled": true },
+      { "key": "hours", "title": "Support Hours", "subtitle": null, "enabled": true }
+    ],
+    "previewImage": "/templates/tech-minimal.svg",
+    "tags": ["clean", "tech", "b2b"],
+    "isActive": true
+  }
+]
