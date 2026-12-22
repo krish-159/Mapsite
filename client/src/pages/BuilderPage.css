@@ -111,3 +111,81 @@
     min-height: 600px;
   }
 }
+
+/* ============================================================
+   TEMPLATE BAR — which design is in use, and where it came from
+   (added with the database-backed template feature)
+   ============================================================ */
+
+.builder-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.builder-template {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.builder-template-label {
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-size: 10px;
+}
+
+.builder-template-name {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.builder-template-source {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.builder-template-source.is-api {
+  color: #9ef0bd;
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.builder-template-source.is-local {
+  color: #ffd79a;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.builder-template-change {
+  color: var(--accent-cyan);
+  text-decoration: none;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-accent);
+  white-space: nowrap;
+}
+
+.builder-template-change:hover {
+  background: rgba(0, 212, 255, 0.1);
+}
+
+/* Warning strip when the API is unreachable */
+.builder-template-warning {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 10px var(--spacing-md);
+  color: #ffd79a;
+  background: rgba(245, 158, 11, 0.1);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+}

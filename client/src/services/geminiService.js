@@ -12,9 +12,23 @@
 
 import { GoogleGenAI } from "@google/genai";
 
-// Initialize the Gemini client with our API key from the .env file
+// Initialize the Gemini client with our API key from the .env file.
+//
+// The client is built on FIRST USE rather than at import time, because
+// @google/genai throws when the key is missing. Without this, a build with
+// no VITE_GEMINI_KEY would fail while loading the module and take the whole
+// page down. Now a missing key simply means "AI unavailable", and
+// generateWebsiteContent() drops to its local fallback content.
 const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : process.env;
-const ai = new GoogleGenAI({ apiKey: env.VITE_GEMINI_KEY });
+
+let ai = null;
+
+function getGeminiClient() {
+  if (ai) return ai;
+  if (!env.VITE_GEMINI_KEY) return null;
+  ai = new GoogleGenAI({ apiKey: env.VITE_GEMINI_KEY });
+  return ai;
+}
 
 // ============================================================
 // FALLBACK DATA: If Gemini API fails during the viva,
@@ -75,9 +89,14 @@ export async function generateWebsiteContent(businessData) {
   try {
     console.log("🤖 Calling Gemini API to generate website content...");
 
+    const client = getGeminiClient();
+    if (!client) {
+      throw new Error("No Gemini API key configured (VITE_GEMINI_KEY)");
+    }
+
     const prompt = buildGeminiPrompt(businessData);
 
-    const response = await ai.models.generateContent({
+    const response = await client.models.generateContent({
       model: "gemini-2.0-flash",
       contents: prompt,
       config: {

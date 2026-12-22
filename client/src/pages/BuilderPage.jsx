@@ -10,14 +10,22 @@
 //   3. It passes state UPDATER FUNCTIONS down to AgencyForm (to change data).
 //   4. It saves state to localStorage on every change using useEffect.
 //
+// WHAT CHANGED FOR THE TEMPLATE FEATURE:
+// The chosen template is now part of that state. It arrives either from
+// the gallery (via ?template=<id>) or from localStorage, and it is
+// handed to AgencyPreview, which draws the website in that design.
+//
 // Props received: { currentUser }
 // - currentUser: the logged-in business owner object
 // ============================================================
 
 import { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import AgencyForm from "../components/builder/AgencyForm";
 import AgencyPreview from "../components/builder/AgencyPreview";
 import { saveUserWebsite } from "../services/authService";
+import { loadTemplate, loadTemplates } from "../services/templateService";
+import { SELECTED_TEMPLATE_KEY } from "./TemplateGalleryPage";
 import "./BuilderPage.css";
 
 function BuilderPage({ currentUser }) {
@@ -46,13 +54,27 @@ function BuilderPage({ currentUser }) {
   // Error message if something fails
   const [errorMessage, setErrorMessage] = useState("");
 
+  // ---- NEW: the chosen design, fetched from the database ----
+  // selectedTemplate = the template document (palette + layout + sections)
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+
+  // Where it came from: "api" (MongoDB) or "local" (bundled fallback).
+  // The header shows this, so nobody is misled about the source.
+  const [templateSource, setTemplateSource] = useState("");
+  const [templateMessage, setTemplateMessage] = useState("");
+
+  // The gallery sends the choice in the URL: /builder?template=<id>
+  const [searchParams] = useSearchParams();
+  const templateIdFromUrl = searchParams.get("template");
+
   // ============================================================
-  // useEffect: Load saved data from localStorage when page loads
-  //
-  // "useEffect with an empty [] array" means: run this code
-  // ONCE, when the component first appears on screen.
+  // useEffect: Load saved data + the chosen template on first render
   // ============================================================
   useEffect(() => {
+    const savedKey = `mapsite_builder_${currentUser.id}`;
+    const savedRaw = localStorage.getItem(savedKey);
+    const saved = savedRaw ? JSON.parse(savedRaw) : null;
+
     // Check if we have a temporary URL from the homepage first
     const tempUrl = localStorage.getItem("mapsite_temp_url");
     if (tempUrl) {
@@ -61,38 +83,71 @@ function BuilderPage({ currentUser }) {
       setWebsiteContent(null);
       localStorage.removeItem("mapsite_temp_url");
       console.log("✅ Loaded new temporary URL from landing page:", tempUrl);
-      return;
-    }
-
-    // Otherwise, restore saved builder data
-    const savedKey = `mapsite_builder_${currentUser.id}`;
-    const savedData = localStorage.getItem(savedKey);
-
-    if (savedData) {
-      // If there's saved data, parse it and restore the state
-      const parsed = JSON.parse(savedData);
-      setMapsUrl(parsed.mapsUrl || "");
-      setApifyData(parsed.apifyData || null);
-      setWebsiteContent(parsed.websiteContent || null);
+    } else if (saved) {
+      // Restore the previous session's data
+      setMapsUrl(saved.mapsUrl || "");
+      setApifyData(saved.apifyData || null);
+      setWebsiteContent(saved.websiteContent || null);
       console.log("✅ Restored saved builder data from localStorage");
     }
+
+    // ---- Work out which template to draw with ----
+    // Priority: the URL (just picked in the gallery) → the stored choice
+    // → whatever the last saved session used → the first template.
+    const wantedTemplateId =
+      templateIdFromUrl ||
+      localStorage.getItem(SELECTED_TEMPLATE_KEY) ||
+      saved?.templateId ||
+      null;
+
+    let cancelled = false;
+
+    async function resolveTemplate() {
+      if (wantedTemplateId) {
+        const result = await loadTemplate(wantedTemplateId);
+        if (cancelled) return;
+        if (result.template) {
+          setSelectedTemplate(result.template);
+          setTemplateSource(result.source);
+          setTemplateMessage(result.message);
+          return;
+        }
+      }
+
+      // Nothing chosen (or the chosen id is gone): fall back to the
+      // first template so the builder is never left without a design.
+      const list = await loadTemplates();
+      if (cancelled || list.templates.length === 0) return;
+      setSelectedTemplate(list.templates[0]);
+      setTemplateSource(list.source);
+      setTemplateMessage(list.message);
+    }
+
+    resolveTemplate();
+
+    return () => {
+      cancelled = true;
+    };
   }, []); // Empty array = only run on first render
 
   // ============================================================
   // useEffect: Save data to localStorage whenever it changes
-  //
-  // "useEffect with [websiteContent, apifyData, mapsUrl]" means:
-  // run this code EVERY TIME any of those values change.
   // ============================================================
   useEffect(() => {
     // Only save if there's actual data to save
     if (websiteContent || apifyData) {
       const savedKey = `mapsite_builder_${currentUser.id}`;
-      const dataToSave = { mapsUrl, apifyData, websiteContent };
+      const dataToSave = {
+        mapsUrl,
+        apifyData,
+        websiteContent,
+        // Remember the design too, so a refresh keeps the same look
+        templateId: selectedTemplate?.id || null,
+      };
       localStorage.setItem(savedKey, JSON.stringify(dataToSave));
       console.log("💾 Builder data saved to localStorage");
     }
-  }, [websiteContent, apifyData, mapsUrl]); // Run when any of these change
+  }, [websiteContent, apifyData, mapsUrl, selectedTemplate]);
 
   // ============================================================
   // handleWebsiteGenerated: Called by AgencyForm when done
@@ -100,8 +155,6 @@ function BuilderPage({ currentUser }) {
   // This is an example of "lifting state up":
   // AgencyForm does the API work, then calls THIS function
   // to update the state in the parent (BuilderPage).
-  //
-  // Input: { apifyResult, geminiResult }
   // ============================================================
   function handleWebsiteGenerated(apifyResult, geminiResult) {
     // Update the state with the new data
@@ -111,8 +164,8 @@ function BuilderPage({ currentUser }) {
 
     // Also save this to the user's account in localStorage
     // so the Manager Dashboard can see it
-    saveUserWebsite(currentUser.id, geminiResult, apifyResult);
-    
+    saveUserWebsite(currentUser.id, geminiResult, apifyResult, selectedTemplate);
+
     console.log("🎉 Website generated and saved for user:", currentUser.name);
   }
 
@@ -134,14 +187,35 @@ function BuilderPage({ currentUser }) {
           </p>
         </div>
 
-        {/* Status indicator */}
-        {websiteContent && (
-          <div className="builder-status">
-            <span className="status-dot"></span>
-            Website Generated — <strong>{websiteContent.businessName}</strong>
-          </div>
-        )}
+        <div className="builder-header-right">
+          {/* ---- Which template is in use, and where it came from ---- */}
+          {selectedTemplate && (
+            <div className="builder-template">
+              <span className="builder-template-label">Template</span>
+              <strong className="builder-template-name">{selectedTemplate.name}</strong>
+              <span className={`builder-template-source ${templateSource === "local" ? "is-local" : "is-api"}`}>
+                {templateSource === "local" ? "local copy" : "database"}
+              </span>
+              <Link to="/templates" className="builder-template-change">Change</Link>
+            </div>
+          )}
+
+          {/* Status indicator */}
+          {websiteContent && (
+            <div className="builder-status">
+              <span className="status-dot"></span>
+              Website Generated — <strong>{websiteContent.businessName}</strong>
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* ---- Warning when the template API is unreachable ---- */}
+      {templateSource === "local" && (
+        <div className="builder-template-warning">
+          ⚠️ {templateMessage || "Showing a bundled template — the template API is unreachable."}
+        </div>
+      )}
 
       {/* ---- Main Split Screen ---- */}
       <div className="builder-split">
@@ -160,6 +234,7 @@ function BuilderPage({ currentUser }) {
             setErrorMessage={setErrorMessage}               // Pass updater function
             onWebsiteGenerated={handleWebsiteGenerated}    // Pass callback function
             currentUser={currentUser}
+            template={selectedTemplate}                    // The chosen design
           />
         </div>
 
@@ -171,6 +246,7 @@ function BuilderPage({ currentUser }) {
             apifyData={apifyData}
             isLoading={isLoading}
             loadingStep={loadingStep}
+            template={selectedTemplate}
           />
         </div>
 

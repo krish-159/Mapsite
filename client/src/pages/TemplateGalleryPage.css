@@ -1,0 +1,289 @@
+/* ============================================================
+   TemplateGalleryPage.css — the template picker
+   Matches the dark Mapsite shell in index.css.
+   ============================================================ */
+
+.templates-page {
+  min-height: 100vh;
+  padding: calc(var(--navbar-height) + 48px) 0 80px;
+}
+
+.templates-header {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.templates-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 700;
+  margin: 16px 0 12px;
+  letter-spacing: -0.02em;
+}
+
+.templates-subtitle {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---- Source banner: database vs bundled ---- */
+.templates-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 32px;
+  border: 1px solid var(--border-color);
+}
+
+.templates-source-api {
+  background: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+  color: #9ef0bd;
+}
+
+.templates-source-local {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #ffd79a;
+}
+
+.templates-source-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.templates-source-hint {
+  opacity: 0.75;
+}
+
+.templates-source code {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* ---- Loading ---- */
+.templates-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 80px 0;
+  color: var(--text-secondary);
+}
+
+/* ---- Grid ---- */
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.template-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.template-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-accent);
+}
+
+/* ---- Mini preview: a real drawing of the template ---- */
+.tpl-mini {
+  height: 190px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tpl-mini-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 22px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+.tpl-mini-nav > span:first-child {
+  display: block;
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.tpl-mini-links {
+  display: flex;
+  gap: 6px;
+}
+
+.tpl-mini-links i {
+  display: block;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+.tpl-mini-hero {
+  flex: 1;
+  display: flex;
+  padding: 18px 16px;
+}
+
+.tpl-mini-hero-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 70%;
+}
+
+.tpl-mini-hero-centered .tpl-mini-hero-lines {
+  align-items: center;
+  width: 62%;
+}
+
+.tpl-mini-hero-banner .tpl-mini-hero-lines,
+.tpl-mini-hero-offset .tpl-mini-hero-lines {
+  width: 55%;
+}
+
+.tpl-mini-hero-lines b {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.tpl-mini-blocks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 10px 12px 14px;
+  flex-shrink: 0;
+}
+
+.tpl-mini-blocks span {
+  display: block;
+  height: 34px;
+}
+
+.tpl-mini-blocks-bento span:first-child {
+  grid-column: span 2;
+}
+
+.tpl-mini-blocks-list {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.tpl-mini-blocks-list span {
+  height: 7px;
+}
+
+/* ---- Card body ---- */
+.template-card-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.template-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.template-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.template-category {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+}
+
+.template-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  min-height: 42px;
+}
+
+.template-swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.template-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.template-facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.template-facts li {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  text-transform: capitalize;
+}
+
+.template-use-btn {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+
+.templates-footnote {
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.templates-footnote a {
+  color: var(--accent-cyan);
+}
+
+/* The hint under "Retrying once…" while a sleeping API wakes up */
+.templates-loading-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  max-width: 420px;
+  text-align: center;
+  line-height: 1.6;
+}

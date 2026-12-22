@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420" role="img" aria-label="Tech Minimal template preview">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2B4BF2"/>
+      <stop offset="100%" stop-color="#6C7BFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="600" height="44" fill="#F5F7FF"/>
+  <rect x="24" y="17" width="90" height="10" rx="5" fill="#2B4BF2"/>
+  <rect x="440" y="18" width="40" height="8" rx="4" fill="#5A6182" opacity="0.7"/>
+  <rect x="492" y="18" width="40" height="8" rx="4" fill="#5A6182" opacity="0.7"/>
+  <rect x="544" y="12" width="40" height="20" rx="6" fill="#2B4BF2"/>
+  <rect x="0" y="44" width="600" height="180" fill="url(#hero)"/>
+  <rect x="48" y="150" width="260" height="16" rx="3" fill="#E7EBFF"/>
+  <rect x="48" y="180" width="180" height="10" rx="3" fill="#E7EBFF" opacity="0.6"/>
+  <rect x="48" y="250" width="160" height="120" rx="10px" fill="#F5F7FF" stroke="#5A6182" stroke-opacity="0.25"/>
+  <rect x="220" y="250" width="160" height="120" rx="10px" fill="#F5F7FF" stroke="#5A6182" stroke-opacity="0.25"/>
+  <rect x="392" y="250" width="160" height="120" rx="10px" fill="#F5F7FF" stroke="#5A6182" stroke-opacity="0.25"/>
+  <rect x="0" y="392" width="600" height="28" fill="#2B4BF2"/>
+</svg>

@@ -131,6 +131,12 @@ export async function fetchBusinessData(googleMapsUrl, onStatusUpdate) {
 // it into the same format as Apify would return.
 // ============================================================
 async function fetchViaGeminiSearch(googleMapsUrl, update) {
+  // No key means no Gemini search. Fail fast so fetchBusinessData() moves
+  // on to the mock data instead of throwing an unclear SDK error.
+  if (!GEMINI_KEY) {
+    throw new Error("No Gemini API key configured (VITE_GEMINI_KEY)");
+  }
+
   const ai = new GoogleGenAI({ apiKey: GEMINI_KEY });
 
   // ---- Step A: Extract business name from the URL ----

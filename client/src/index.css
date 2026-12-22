@@ -273,3 +273,13 @@ body {
     padding: 0 var(--spacing-sm);
   }
 }
+
+/* Shown for the moment it takes to read the saved session from
+   localStorage, so protected pages do not flash the login screen. */
+.app-session-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--navbar-height);
+}

@@ -47,7 +47,10 @@ function Navbar({ currentUser, onLogout }) {
 
               {/* Show Builder link only for business owners */}
               {currentUser.role === "owner" && (
-                <Link to="/builder" className="nav-link">My Website</Link>
+                <>
+                  <Link to="/templates" className="nav-link">Templates</Link>
+                  <Link to="/builder" className="nav-link">My Website</Link>
+                </>
               )}
 
               {/* User's name display */}

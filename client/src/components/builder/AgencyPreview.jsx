@@ -3,30 +3,45 @@
 //
 // THIS IS THE "OUTPUT" — what the business owner sees.
 // It renders a complete, real-looking business website using:
-//   - websiteContent: AI-generated content (tagline, about, services, colors)
+//   - websiteContent: AI-generated content (tagline, about, services)
 //   - apifyData: Raw scraped data (reviews, photos, hours, phone, address)
+//   - template: the design document fetched from MongoDB
 //
-// It looks like a REAL business website with multiple sections:
-//   1. Navigation Bar
-//   2. Hero Section
-//   3. About Us
-//   4. Services / Menu
-//   5. Photo Gallery
-//   6. Customer Reviews
-//   7. Opening Hours
-//   8. Contact & Location
-//   9. Footer
+// WHAT THE TEMPLATE CHANGES (this is the new part):
+//   - palette     → every colour on the page comes from the template,
+//                   not from a hardcoded stylesheet
+//   - layout      → hero style, nav style, services style, gallery style,
+//                   corner radius, spacing density and fonts
+//   - sections    → WHICH sections appear and in WHAT ORDER
+//   - title/subtitle overrides for each section heading
+//
+// If no template is passed (older saved data, the landing page examples)
+// the component falls back to the AI's own colours, so nothing breaks.
 //
 // PROPS RECEIVED:
 //   websiteContent → from Gemini (null until generated)
 //   apifyData      → from Apify (null until generated)
 //   isLoading      → boolean, true while generating
 //   loadingStep    → string, the current step message
+//   template       → the chosen template document (or null)
 // ============================================================
 
 import "./AgencyPreview.css";
 
-function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
+// The order used when there is no template to ask. Same order the
+// original hardcoded website used, so old previews look unchanged.
+const DEFAULT_SECTIONS = [
+  { key: "hero", enabled: true },
+  { key: "about", enabled: true },
+  { key: "services", enabled: true },
+  { key: "gallery", enabled: true },
+  { key: "video", enabled: true },
+  { key: "reviews", enabled: true },
+  { key: "hours", enabled: true },
+  { key: "contact", enabled: true },
+];
+
+function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep, template }) {
 
   // ============================================================
   // STATE 1: Show the loading screen
@@ -58,9 +73,15 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
         <div className="preview-empty-icon">🌐</div>
         <h2 className="preview-empty-title">Your Website Will Appear Here</h2>
         <p className="preview-empty-desc">
-          Paste your Google Maps URL on the left and click "Generate My Website".
-          In seconds, a fully designed website for your business will appear here.
+          Pick a template, paste your Google Maps URL on the left, and click
+          "Generate My Website". In seconds, a fully designed website for your
+          business will appear here — drawn in the template you chose.
         </p>
+        {template && (
+          <div className="preview-empty-template">
+            Template ready: <strong>{template.name}</strong>
+          </div>
+        )}
         <div className="preview-empty-features">
           <div className="empty-feature">📸 Auto Photo Gallery</div>
           <div className="empty-feature">⭐ Reviews Showcase</div>
@@ -75,7 +96,7 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
   // STATE 3: Website is generated — render the full business website
   // ============================================================
 
-  // Extract all the data we'll use
+  // ---- Content from Gemini ----
   const {
     businessName,
     tagline,
@@ -94,6 +115,7 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
     callToAction,
   } = websiteContent;
 
+  // ---- Raw data from Apify ----
   const {
     totalScore,
     reviewsCount,
@@ -106,49 +128,96 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
     additionalInfo,
   } = apifyData;
 
-  // Create a CSS style object to use the AI-selected primary color
-  const themeStyle = {
-    "--biz-primary": primaryColor || "#c0392b",
-    "--biz-secondary": secondaryColor || "#e67e22",
+  // ============================================================
+  // THEME: every colour now comes from the template.
+  //
+  // We set CSS variables once on the wrapper and let the stylesheet
+  // read them. That means adding a template is a database change, not
+  // a code change.
+  //
+  // When no template is selected we keep the old behaviour: the AI's
+  // primary/secondary colours, on a light page.
+  // ============================================================
+  const palette = template?.palette || {};
+  const layout = template?.layout || {};
+
+  const theme = {
+    primary: palette.primary || primaryColor || "#c0392b",
+    secondary: palette.secondary || secondaryColor || "#e67e22",
+    accent: palette.accent || "#FFFFFF",
+    background: palette.background || "#FFFFFF",
+    surface: palette.surface || "#F7F7F7",
+    text: palette.text || "#1a1a1a",
+    muted: palette.muted || "#666666",
   };
+
+  const themeStyle = {
+    "--biz-primary": theme.primary,
+    "--biz-secondary": theme.secondary,
+    "--biz-accent": theme.accent,
+    "--biz-bg": theme.background,
+    "--biz-surface": theme.surface,
+    "--biz-text": theme.text,
+    "--biz-muted": theme.muted,
+    "--biz-radius": layout.radius || "10px",
+    "--biz-font-heading": layout.headingFont || "Georgia, serif",
+    "--biz-font-body": layout.bodyFont || "system-ui, -apple-system, sans-serif",
+  };
+
+  // The classes the stylesheet keys off. Each one is a layout variant
+  // stored in the database, so "heroStyle: 'banner'" is all it takes
+  // to change the whole top of the page.
+  const templateClasses = [
+    "generated-website",
+    `tpl-hero-${layout.heroStyle || "split"}`,
+    `tpl-nav-${layout.navStyle || "classic"}`,
+    `tpl-services-${layout.serviceStyle || "cards"}`,
+    `tpl-gallery-${layout.galleryStyle || "grid"}`,
+    `tpl-density-${layout.density || "cozy"}`,
+  ].join(" ");
+
+  // ---- Section list + heading overrides from the template ----
+  const sectionList = (template?.sections?.length ? template.sections : DEFAULT_SECTIONS)
+    .filter((section) => section.enabled !== false);
+
+  // A quick lookup so each block can ask "did the template rename me?"
+  const overrides = {};
+  for (const section of template?.sections || []) {
+    overrides[section.key] = section;
+  }
+
+  // Heading helper: template title if it has one, else our default.
+  function heading(key, fallbackTitle, fallbackSubtitle) {
+    const override = overrides[key] || {};
+    return {
+      title: override.title || fallbackTitle,
+      subtitle: override.subtitle || fallbackSubtitle || null,
+    };
+  }
 
   // Format the star rating as filled/empty stars
   const fullStars = Math.floor(totalScore || 0);
   const starString = "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
 
-  // ============================================================
-  // THE FULL WEBSITE RENDER
-  // All styles are scoped under .generated-website to avoid
-  // conflicting with the Mapsite agency styles
-  // ============================================================
-  return (
-    <div className="generated-website" style={themeStyle}>
+  // Gallery images: Gemini's processed list first, raw Apify images after
+  const gallerySource =
+    galleryImages && galleryImages.length > 0
+      ? galleryImages
+      : imageUrls && imageUrls.length > 2
+        ? imageUrls.slice(2)
+        : [];
 
-      {/* ============================================================
-          SECTION 1: WEBSITE NAVIGATION BAR
-          ============================================================ */}
-      <nav className="biz-nav">
-        <div className="biz-nav-inner">
-          <div className="biz-logo">
-            {businessName}
-          </div>
-          <div className="biz-nav-links">
-            <a href="#about" className="biz-nav-link">About</a>
-            <a href="#services" className="biz-nav-link">Services</a>
-            <a href="#reviews" className="biz-nav-link">Reviews</a>
-            <a href="#contact" className="biz-nav-link">Contact</a>
-          </div>
-          <a href={`tel:${phone}`} className="biz-cta-btn">
-            📞 {callToAction || "Call Now"}
-          </a>
-        </div>
-      </nav>
+  // ============================================================
+  // SECTION BLOCKS
+  // Each one is a function returning JSX. They are rendered in the
+  // order the template's sections array says, which is why the same
+  // content can produce a different page per template.
+  // ============================================================
+  const blocks = {
 
-      {/* ============================================================
-          SECTION 2: HERO
-          ============================================================ */}
-      <section className="biz-hero">
-        {/* Background: use the first Apify image if available */}
+    // ---- HERO ----
+    hero: (
+      <section className="biz-hero" key="hero">
         {(heroImage || (imageUrls && imageUrls[0])) && (
           <img
             src={heroImage || imageUrls[0]}
@@ -159,21 +228,19 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
         <div className="biz-hero-overlay"></div>
 
         <div className="biz-hero-content">
-          {/* Category pill */}
           {categories && categories[0] && (
-            <div className="biz-hero-category">
-              {categories[0]}
-            </div>
+            <div className="biz-hero-category">{categories[0]}</div>
           )}
 
           <h1 className="biz-hero-title">{businessName}</h1>
           <p className="biz-hero-tagline">{tagline}</p>
 
-          {/* Rating from Google Maps */}
           <div className="biz-hero-rating">
             <span className="biz-stars">{starString}</span>
             <span className="biz-rating-number">{totalScore}</span>
-            <span className="biz-rating-count">({reviewsCount?.toLocaleString()} reviews)</span>
+            <span className="biz-rating-count">
+              ({reviewsCount?.toLocaleString()} reviews)
+            </span>
           </div>
 
           <div className="biz-hero-btns">
@@ -186,162 +253,159 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
           </div>
         </div>
       </section>
+    ),
 
-      {/* ============================================================
-          SECTION 3: ABOUT US
-          ============================================================ */}
-      <section id="about" className="biz-section biz-about">
-        <div className="biz-container">
-          <div className="biz-about-grid">
-            <div className="biz-about-text-col">
-              <div className="biz-section-badge">About Us</div>
-              <h2 className="biz-section-title">Our Story</h2>
-              <p className="biz-about-text">{aboutText}</p>
+    // ---- ABOUT ----
+    about: (() => {
+      const text = heading("about", "Our Story");
+      return (
+        <section id="about" className="biz-section biz-about" key="about">
+          <div className="biz-container">
+            <div className="biz-about-grid">
+              <div className="biz-about-text-col">
+                <div className="biz-section-badge">About Us</div>
+                <h2 className="biz-section-title">{text.title}</h2>
+                {text.subtitle && <p className="biz-section-subtitle">{text.subtitle}</p>}
+                <p className="biz-about-text">{aboutText}</p>
 
-              {/* Why Choose Us bullets */}
-              {whyChooseUs && (
-                <ul className="biz-why-list">
-                  {whyChooseUs.map((reason, i) => (
-                    <li key={i} className="biz-why-item">
-                      <span className="biz-why-check" style={{ color: primaryColor }}>✓</span>
-                      {reason}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {/* Second image: use aboutImage from Gemini, fallback to imageUrls[1] */}
-            <div className="biz-about-img-col">
-              {(aboutImage || (imageUrls && imageUrls[1])) && (
-                <img
-                  src={aboutImage || imageUrls[1]}
-                  alt="About"
-                  className="biz-about-img"
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          SECTION 4: SERVICES / OFFERINGS
-          ============================================================ */}
-      <section id="services" className="biz-section biz-services">
-        <div className="biz-container">
-          <div className="biz-section-header">
-            <div className="biz-section-badge">What We Offer</div>
-            <h2 className="biz-section-title">Our Services</h2>
-          </div>
-
-          <div className="biz-services-grid">
-            {services && services.map((service, i) => (
-              <div key={i} className="biz-service-card">
-                <div className="biz-service-icon">{service.icon}</div>
-                <h3 className="biz-service-name">{service.name}</h3>
-                <p className="biz-service-desc">{service.description}</p>
+                {whyChooseUs && (
+                  <ul className="biz-why-list">
+                    {whyChooseUs.map((reason, i) => (
+                      <li key={i} className="biz-why-item">
+                        <span className="biz-why-check">✓</span>
+                        {reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* ============================================================
-          SECTION 5: PHOTO GALLERY (using all Apify image URLs)
-          ============================================================ */}
-      {/* ============================================================
-          SECTION 5: PHOTO GALLERY
-          Uses galleryImages from Gemini (already sliced from index 2+),
-          with fallback to imageUrls from Apify
-          ============================================================ */}
-      {(() => {
-        // Prefer Gemini-processed galleryImages, fall back to raw Apify images
-        const imgs = (galleryImages && galleryImages.length > 0)
-          ? galleryImages
-          : (imageUrls && imageUrls.length > 2 ? imageUrls.slice(2) : []);
-        return imgs.length > 0 ? (
-          <section className="biz-section biz-gallery">
-            <div className="biz-container">
-              <div className="biz-section-header">
-                <div className="biz-section-badge">Gallery</div>
-                <h2 className="biz-section-title">A Glimpse Inside</h2>
-              </div>
-              <div className="biz-gallery-grid">
-                {imgs.slice(0, 9).map((imgUrl, i) => (
-                  <div key={i} className="biz-gallery-item">
-                    <img
-                      src={imgUrl}
-                      alt={`${businessName} photo ${i + 1}`}
-                      className="biz-gallery-img"
-                    />
-                  </div>
-                ))}
+              <div className="biz-about-img-col">
+                {(aboutImage || (imageUrls && imageUrls[1])) && (
+                  <img
+                    src={aboutImage || imageUrls[1]}
+                    alt="About"
+                    className="biz-about-img"
+                  />
+                )}
               </div>
             </div>
-          </section>
-        ) : null;
-      })()}
+          </div>
+        </section>
+      );
+    })(),
 
-      {/* ============================================================
-          SECTION 6B: VIDEO SHOWCASE
-          Renders embedded autoplay-muted videos if Gemini/Apify found any
-          ============================================================ */}
-      {hasVideo && videos && videos.length > 0 && (
-        <section className="biz-section biz-videos">
+    // ---- SERVICES ----
+    services: (() => {
+      const text = heading("services", "Our Services");
+      return (
+        <section id="services" className="biz-section biz-services" key="services">
           <div className="biz-container">
             <div className="biz-section-header">
-              <div className="biz-section-badge">In Action</div>
-              <h2 className="biz-section-title">
-                {videoSectionTitle || "See Us In Action"}
-              </h2>
-              <p className="biz-videos-subtitle">
-                {videoSectionSubtitle || "Watch and experience what makes us special."}
-              </p>
+              <div className="biz-section-badge">What We Offer</div>
+              <h2 className="biz-section-title">{text.title}</h2>
+              {text.subtitle && <p className="biz-section-subtitle">{text.subtitle}</p>}
             </div>
 
-            <div className="biz-videos-grid">
-              {videos.slice(0, 2).map((videoUrl, i) => (
-                <div key={i} className="biz-video-card">
-                  <video
-                    className="biz-video-player"
-                    controls
-                    muted
-                    loop
-                    playsInline
-                    poster={heroImage || ""}
-                  >
-                    <source src={videoUrl} type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                  <div className="biz-video-caption">
-                    {businessName} — Video {i + 1}
+            <div className="biz-services-grid">
+              {services && services.map((service, i) => (
+                <div key={i} className="biz-service-card">
+                  <div className="biz-service-icon">{service.icon}</div>
+                  <div className="biz-service-body">
+                    <h3 className="biz-service-name">{service.name}</h3>
+                    <p className="biz-service-desc">{service.description}</p>
                   </div>
+                  <span className="biz-service-index">{String(i + 1).padStart(2, "0")}</span>
                 </div>
               ))}
             </div>
           </div>
         </section>
-      )}
+      );
+    })(),
 
-      {/* ============================================================
-          SECTION 7: CUSTOMER REVIEWS (from Apify)
-          ============================================================ */}
-      {reviews && reviews.length > 0 && (
-        <section id="reviews" className="biz-section biz-reviews">
+    // ---- GALLERY ----
+    gallery: gallerySource.length > 0 ? (() => {
+      const text = heading("gallery", "A Glimpse Inside");
+      return (
+        <section className="biz-section biz-gallery" key="gallery">
+          <div className="biz-container">
+            <div className="biz-section-header">
+              <div className="biz-section-badge">Gallery</div>
+              <h2 className="biz-section-title">{text.title}</h2>
+              {text.subtitle && <p className="biz-section-subtitle">{text.subtitle}</p>}
+            </div>
+            <div className="biz-gallery-grid">
+              {gallerySource.slice(0, 9).map((imgUrl, i) => (
+                <div key={i} className="biz-gallery-item">
+                  <img
+                    src={imgUrl}
+                    alt={`${businessName} photo ${i + 1}`}
+                    className="biz-gallery-img"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })() : null,
+
+    // ---- VIDEO ----
+    video: hasVideo && videos && videos.length > 0 ? (
+      <section className="biz-section biz-videos" key="video">
+        <div className="biz-container">
+          <div className="biz-section-header">
+            <div className="biz-section-badge">In Action</div>
+            <h2 className="biz-section-title">
+              {videoSectionTitle || "See Us In Action"}
+            </h2>
+            <p className="biz-videos-subtitle">
+              {videoSectionSubtitle || "Watch and experience what makes us special."}
+            </p>
+          </div>
+
+          <div className="biz-videos-grid">
+            {videos.slice(0, 2).map((videoUrl, i) => (
+              <div key={i} className="biz-video-card">
+                <video
+                  className="biz-video-player"
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  poster={heroImage || ""}
+                >
+                  <source src={videoUrl} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+                <div className="biz-video-caption">
+                  {businessName} — Video {i + 1}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null,
+
+    // ---- REVIEWS ----
+    reviews: reviews && reviews.length > 0 ? (() => {
+      const text = heading("reviews", "What Our Customers Say");
+      return (
+        <section id="reviews" className="biz-section biz-reviews" key="reviews">
           <div className="biz-container">
             <div className="biz-section-header">
               <div className="biz-section-badge">Google Reviews</div>
-              <h2 className="biz-section-title">
-                What Our Customers Say
-              </h2>
+              <h2 className="biz-section-title">{text.title}</h2>
+              {text.subtitle && <p className="biz-section-subtitle">{text.subtitle}</p>}
               <div className="biz-overall-rating">
                 <span className="biz-big-rating">{totalScore}</span>
                 <div>
-                  <div className="biz-stars-large" style={{ color: "#f59e0b" }}>
-                    {starString}
+                  <div className="biz-stars-large">{starString}</div>
+                  <div className="biz-reviews-count">
+                    Based on {reviewsCount?.toLocaleString()} Google Reviews
                   </div>
-                  <div className="biz-reviews-count">Based on {reviewsCount?.toLocaleString()} Google Reviews</div>
                 </div>
               </div>
             </div>
@@ -349,17 +413,13 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
             <div className="biz-reviews-grid">
               {reviews.slice(0, 4).map((review, i) => (
                 <div key={i} className="biz-review-card">
-                  {/* Reviewer avatar (initials) */}
                   <div className="biz-reviewer-header">
-                    <div
-                      className="biz-reviewer-avatar"
-                      style={{ background: primaryColor }}
-                    >
+                    <div className="biz-reviewer-avatar">
                       {review.name ? review.name[0].toUpperCase() : "G"}
                     </div>
                     <div>
                       <div className="biz-reviewer-name">{review.name || "Google User"}</div>
-                      <div className="biz-review-stars" style={{ color: "#f59e0b" }}>
+                      <div className="biz-review-stars">
                         {"★".repeat(review.stars || 5)}
                       </div>
                     </div>
@@ -378,20 +438,21 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
             </div>
           </div>
         </section>
-      )}
+      );
+    })() : null,
 
-      {/* ============================================================
-          SECTION 7: OPENING HOURS (from Apify)
-          ============================================================ */}
-      {openingHours && openingHours.length > 0 && (
-        <section className="biz-section biz-hours">
+    // ---- OPENING HOURS ----
+    hours: openingHours && openingHours.length > 0 ? (() => {
+      const text = heading("hours", "Opening Hours");
+      return (
+        <section className="biz-section biz-hours" key="hours">
           <div className="biz-container">
             <div className="biz-hours-grid">
               <div className="biz-hours-text">
                 <div className="biz-section-badge">Timings</div>
-                <h2 className="biz-section-title">Opening Hours</h2>
-                <p style={{ color: "#888", fontSize: "14px" }}>
-                  We're here to serve you. Walk in or call ahead.
+                <h2 className="biz-section-title">{text.title}</h2>
+                <p className="biz-hours-note">
+                  {text.subtitle || "We're here to serve you. Walk in or call ahead."}
                 </p>
               </div>
 
@@ -410,97 +471,136 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep }) {
             </div>
           </div>
         </section>
-      )}
+      );
+    })() : null,
 
-      {/* ============================================================
-          SECTION 8: CONTACT INFORMATION (from Apify)
-          ============================================================ */}
-      <section id="contact" className="biz-section biz-contact">
-        <div className="biz-container">
-          <div className="biz-section-header">
-            <div className="biz-section-badge">Find Us</div>
-            <h2 className="biz-section-title">Visit or Contact Us</h2>
-          </div>
+    // ---- CONTACT ----
+    contact: (() => {
+      const text = heading("contact", "Visit or Contact Us");
+      return (
+        <section id="contact" className="biz-section biz-contact" key="contact">
+          <div className="biz-container">
+            <div className="biz-section-header">
+              <div className="biz-section-badge">Find Us</div>
+              <h2 className="biz-section-title">{text.title}</h2>
+              {text.subtitle && <p className="biz-section-subtitle">{text.subtitle}</p>}
+            </div>
 
-          <div className="biz-contact-grid">
-            {/* Contact info cards */}
-            <div className="biz-contact-cards">
-              {phone && (
-                <a href={`tel:${phone}`} className="biz-contact-card">
-                  <div className="biz-contact-icon" style={{ background: primaryColor }}>📞</div>
-                  <div>
-                    <div className="biz-contact-label">Phone</div>
-                    <div className="biz-contact-value">{phone}</div>
+            <div className="biz-contact-grid">
+              <div className="biz-contact-cards">
+                {phone && (
+                  <a href={`tel:${phone}`} className="biz-contact-card">
+                    <div className="biz-contact-icon">📞</div>
+                    <div>
+                      <div className="biz-contact-label">Phone</div>
+                      <div className="biz-contact-value">{phone}</div>
+                    </div>
+                  </a>
+                )}
+
+                {address && (
+                  <div className="biz-contact-card">
+                    <div className="biz-contact-icon">📍</div>
+                    <div>
+                      <div className="biz-contact-label">Address</div>
+                      <div className="biz-contact-value">{address}</div>
+                    </div>
                   </div>
-                </a>
-              )}
+                )}
+
+                {additionalInfo?.amenities && (
+                  <div className="biz-contact-card">
+                    <div className="biz-contact-icon">✓</div>
+                    <div>
+                      <div className="biz-contact-label">Amenities</div>
+                      <div className="biz-contact-value">
+                        {additionalInfo.amenities.join(" · ")}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {additionalInfo?.payments && (
+                  <div className="biz-contact-card">
+                    <div className="biz-contact-icon">💳</div>
+                    <div>
+                      <div className="biz-contact-label">Payment</div>
+                      <div className="biz-contact-value">
+                        {additionalInfo.payments.join(" · ")}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {address && (
-                <div className="biz-contact-card">
-                  <div className="biz-contact-icon" style={{ background: primaryColor }}>📍</div>
-                  <div>
-                    <div className="biz-contact-label">Address</div>
-                    <div className="biz-contact-value">{address}</div>
-                  </div>
-                </div>
-              )}
-
-              {/* Amenities from Apify's additionalInfo */}
-              {additionalInfo?.amenities && (
-                <div className="biz-contact-card">
-                  <div className="biz-contact-icon" style={{ background: primaryColor }}>✓</div>
-                  <div>
-                    <div className="biz-contact-label">Amenities</div>
-                    <div className="biz-contact-value">
-                      {additionalInfo.amenities.join(" · ")}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Payment methods */}
-              {additionalInfo?.payments && (
-                <div className="biz-contact-card">
-                  <div className="biz-contact-icon" style={{ background: primaryColor }}>💳</div>
-                  <div>
-                    <div className="biz-contact-label">Payment</div>
-                    <div className="biz-contact-value">
-                      {additionalInfo.payments.join(" · ")}
-                    </div>
-                  </div>
+                <div className="biz-map-embed">
+                  <iframe
+                    title="Business Location"
+                    width="100%"
+                    height="300"
+                    frameBorder="0"
+                    style={{ border: 0 }}
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
+                    allowFullScreen
+                  ></iframe>
                 </div>
               )}
             </div>
+          </div>
+        </section>
+      );
+    })(),
+  };
 
-            {/* Google Maps embed */}
-            {address && (
-              <div className="biz-map-embed">
-                <iframe
-                  title="Business Location"
-                  width="100%"
-                  height="300"
-                  frameBorder="0"
-                  style={{ border: 0, borderRadius: "12px" }}
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
-                  allowFullScreen
-                ></iframe>
-              </div>
+  // ============================================================
+  // THE FULL WEBSITE RENDER
+  // All styles are scoped under .generated-website to avoid
+  // conflicting with the Mapsite agency styles.
+  //
+  // Sections render in template order. The nav and footer are always
+  // present; they are the frame around whatever sections exist.
+  // ============================================================
+  return (
+    <div className={templateClasses} style={themeStyle}>
+
+      {/* NAVIGATION BAR */}
+      <nav className="biz-nav">
+        <div className="biz-nav-inner">
+          <div className="biz-logo">{businessName}</div>
+          <div className="biz-nav-links">
+            {sectionList.some((s) => s.key === "about") && (
+              <a href="#about" className="biz-nav-link">About</a>
+            )}
+            {sectionList.some((s) => s.key === "services") && (
+              <a href="#services" className="biz-nav-link">Services</a>
+            )}
+            {sectionList.some((s) => s.key === "reviews") && (
+              <a href="#reviews" className="biz-nav-link">Reviews</a>
+            )}
+            {sectionList.some((s) => s.key === "contact") && (
+              <a href="#contact" className="biz-nav-link">Contact</a>
             )}
           </div>
+          <a href={`tel:${phone}`} className="biz-cta-btn">
+            📞 {callToAction || "Call Now"}
+          </a>
         </div>
-      </section>
+      </nav>
 
-      {/* ============================================================
-          SECTION 9: FOOTER
-          ============================================================ */}
-      <footer className="biz-footer" style={{ background: primaryColor }}>
+      {/* SECTIONS — in the order the template asked for */}
+      {sectionList.map((section) => blocks[section.key] || null)}
+
+      {/* FOOTER */}
+      <footer className="biz-footer">
         <div className="biz-container">
           <div className="biz-footer-inner">
             <div className="biz-footer-name">{businessName}</div>
             {address && <div className="biz-footer-address">📍 {address}</div>}
             {phone && <div className="biz-footer-phone">📞 {phone}</div>}
             <div className="biz-footer-built">
-              Website built by <strong>⚡ MapSite</strong> — Autonomous Website Builder
+              Website built by <strong>⚡ MapSite</strong>
+              {template ? ` · Template: ${template.name}` : ""}
             </div>
           </div>
         </div>

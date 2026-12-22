@@ -135,7 +135,7 @@ export function getAllUsers() {
 // saveUserWebsite: Save the generated website data for a user
 // This is how the Manager Dashboard knows what websites were built
 // ============================================================
-export function saveUserWebsite(userId, websiteData, apifyData) {
+export function saveUserWebsite(userId, websiteData, apifyData, template) {
   const users = getAllUsers();
   
   // Find this user in the array and update their data
@@ -146,6 +146,10 @@ export function saveUserWebsite(userId, websiteData, apifyData) {
         websiteData: websiteData,          // The Gemini-generated content
         apifyData: apifyData,              // The raw Apify business data
         businessName: apifyData?.title || websiteData?.businessName,
+        // Which template document the website was built with, so the
+        // manager dashboard can show it and a re-open can reuse it.
+        templateId: template?.id || null,
+        templateName: template?.name || null,
         websiteGeneratedAt: new Date().toISOString(),
       };
     }

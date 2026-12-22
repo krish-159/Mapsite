@@ -22,6 +22,7 @@ import AuthPage from "./pages/AuthPage";
 import BuilderPage from "./pages/BuilderPage";
 import ManagerDashboard from "./pages/ManagerDashboard";
 import PreviewPage from "./pages/PreviewPage";
+import TemplateGalleryPage from "./pages/TemplateGalleryPage";
 
 // ---- Import auth service ----
 import { getCurrentUser, logOut } from "./services/authService";
@@ -38,6 +39,12 @@ function App() {
   // ============================================================
   const [currentUser, setCurrentUser] = useState(null);
 
+  // TRUE until we have finished looking in localStorage for a session.
+  // Without this, a refresh on /templates or /builder would render the
+  // routes with currentUser still null and bounce the user to /login
+  // before the saved session had a chance to load.
+  const [isRestoringSession, setIsRestoringSession] = useState(true);
+
   // ============================================================
   // useEffect: Check localStorage for an existing session
   // This runs ONCE when the app first loads.
@@ -49,6 +56,7 @@ function App() {
       setCurrentUser(savedUser);
       console.log("✅ Session restored for:", savedUser.name);
     }
+    setIsRestoringSession(false);
   }, []);
 
   // ============================================================
@@ -75,7 +83,13 @@ function App() {
       {/* Navbar is ALWAYS visible on every page */}
       <Navbar currentUser={currentUser} onLogout={handleLogout} />
 
-      {/* Routes: Only ONE route renders at a time based on the URL */}
+      {/* Wait for the saved session before rendering any route, so a
+          refresh never flashes the login page for a logged-in user. */}
+      {isRestoringSession ? (
+        <div className="app-session-loading">
+          <div className="spinner"></div>
+        </div>
+      ) : (
       <Routes>
 
         {/* PUBLIC ROUTES — anyone can visit these */}
@@ -88,6 +102,17 @@ function App() {
         <Route
           path="/signup"
           element={<AuthPage onAuthSuccess={handleAuthSuccess} />}
+        />
+
+        {/* PROTECTED ROUTE: Pick a template before building.
+            Only "owner" role can browse templates and build. */}
+        <Route
+          path="/templates"
+          element={
+            <ProtectedRoute currentUser={currentUser} allowedRole="owner">
+              <TemplateGalleryPage />
+            </ProtectedRoute>
+          }
         />
 
         {/* PROTECTED ROUTE: Only "owner" role can access the builder */}
@@ -114,6 +139,7 @@ function App() {
         <Route path="*" element={<LandingPage currentUser={currentUser} />} />
 
       </Routes>
+      )}
     </BrowserRouter>
   );
 }

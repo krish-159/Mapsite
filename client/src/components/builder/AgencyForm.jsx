@@ -15,6 +15,7 @@
 //   errorMessage, setErrorMessage → Error state
 //   onWebsiteGenerated         → Callback to update parent state
 //   currentUser                → The logged-in user
+//   template                   → The design chosen in the gallery
 // ============================================================
 
 import { fetchBusinessData } from "../../services/apifyService";
@@ -32,6 +33,7 @@ function AgencyForm({
   setErrorMessage,
   onWebsiteGenerated,
   currentUser,
+  template,
 }) {
 
   // ============================================================
@@ -108,6 +110,16 @@ function AgencyForm({
         <p className="form-panel-desc">
           Paste your Google Maps business profile URL below. Our AI will read your entire profile and build a complete website for you.
         </p>
+
+        {/* The design this website will be built in, chosen in the gallery
+            and fetched from the templates collection. */}
+        {template && (
+          <div className="form-template-line">
+            <span className="form-template-dot" style={{ background: template.palette.primary }}></span>
+            Design: <strong>{template.name}</strong>
+            <span className="form-template-cat">· {template.category}</span>
+          </div>
+        )}
       </div>
 
       {/* ---- URL Input Area ---- */}
