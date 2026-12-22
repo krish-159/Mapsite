@@ -119,7 +119,7 @@ export async function loadTemplates({ onStatus = () => {} } = {}) {
   return {
     templates: LOCAL_TEMPLATES.map((template) => normalizeTemplate(template, "local")),
     source: "local",
-    message: `Showing local templates — the template API did not answer (${lastError?.message || "no response"}). These are the copies bundled with the app, not the ones in the database. ${COLD_START_HINT}`,
+    message: `Showing local templates — the template API request failed (${lastError?.message || "no response"}). These are the copies bundled with the app, not the ones in the database. ${COLD_START_HINT}`,
     error: lastError?.message || "no response",
     attempts: 2,
   };
