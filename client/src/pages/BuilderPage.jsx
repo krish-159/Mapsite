@@ -24,6 +24,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import AgencyForm from "../components/builder/AgencyForm";
 import AgencyPreview from "../components/builder/AgencyPreview";
 import { saveUserWebsite } from "../services/authService";
+import { saveSite } from "../services/siteService";
 import { loadTemplate, loadTemplates } from "../services/templateService";
 import { SELECTED_TEMPLATE_KEY } from "./TemplateGalleryPage";
 import "./BuilderPage.css";
@@ -165,6 +166,17 @@ function BuilderPage({ currentUser }) {
     // Also save this to the user's account in localStorage
     // so the Manager Dashboard can see it
     saveUserWebsite(currentUser.id, geminiResult, apifyResult, selectedTemplate);
+
+    // Also store the site in the database, through the API. This is
+    // best-effort: if the API is down the website still lives in
+    // localStorage, so nothing breaks in a demo.
+    saveSite({
+      ownerId: currentUser.id,
+      ownerName: currentUser.name,
+      websiteContent: geminiResult,
+      apifyData: apifyResult,
+      template: selectedTemplate,
+    });
 
     console.log("🎉 Website generated and saved for user:", currentUser.name);
   }
