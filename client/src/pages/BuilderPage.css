@@ -1,0 +1,113 @@
+/* ============================================================
+   BuilderPage.css — The Split-Screen Builder Layout
+   ============================================================ */
+
+/* The entire builder page: starts below the navbar */
+.builder-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--navbar-height);
+  overflow: hidden; /* The panels scroll independently */
+}
+
+/* ---- Header bar ---- */
+.builder-header {
+  flex-shrink: 0; /* Don't let it shrink */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.builder-header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.builder-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.builder-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Status indicator shown after website is generated */
+.builder-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ---- Split Screen Container ---- */
+.builder-split {
+  flex: 1; /* Take all remaining vertical space */
+  display: flex;
+  overflow: hidden;
+}
+
+/* ---- Left Panel (Form) ---- */
+.builder-panel-form {
+  width: 380px;
+  flex-shrink: 0;
+  overflow-y: auto; /* Allow scrolling inside the form panel */
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+/* ---- Right Panel (Preview) ---- */
+.builder-panel-preview {
+  flex: 1; /* Take all remaining width */
+  overflow-y: auto; /* Allow scrolling in the preview */
+  background: #111118;
+}
+
+/* ---- Responsive: Stack vertically on mobile ---- */
+@media (max-width: 768px) {
+  .builder-page {
+    height: auto;
+    overflow: auto;
+  }
+
+  .builder-split {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .builder-panel-form {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .builder-panel-preview {
+    min-height: 600px;
+  }
+}

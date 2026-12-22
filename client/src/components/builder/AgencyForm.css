@@ -1,0 +1,183 @@
+/* ============================================================
+   AgencyForm.css — Left Panel Form Styles
+   ============================================================ */
+
+.agency-form {
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* ---- Form Header ---- */
+.form-header {
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.form-user-greeting {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.form-user-greeting strong {
+  color: var(--accent-purple-light);
+}
+
+.form-panel-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.form-panel-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ---- Form Sections ---- */
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* The URL textarea */
+.form-textarea {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  line-height: 1.6;
+  min-height: 120px;
+}
+
+.form-textarea:focus {
+  border-color: var(--accent-purple);
+  background: rgba(124, 110, 247, 0.06);
+}
+
+.form-textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form-textarea::placeholder {
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.form-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ---- Error Message ---- */
+.form-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #fca5a5;
+  line-height: 1.5;
+}
+
+/* ---- Loading State ---- */
+.form-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: var(--spacing-sm);
+  background: rgba(124, 110, 247, 0.06);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+}
+
+.form-loading-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-purple-light);
+  text-align: center;
+}
+
+.form-loading-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.loading-step {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  transition: all 0.3s ease;
+}
+
+.loading-step.active {
+  color: var(--accent-purple-light);
+  background: rgba(124, 110, 247, 0.1);
+}
+
+.loading-step.done {
+  color: #4ade80;
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* ---- Generate Button ---- */
+.form-generate-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 16px !important;
+  font-size: 16px !important;
+}
+
+/* ---- What We Extract Info Box ---- */
+.form-what-we-use {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+}
+
+.form-what-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+}
+
+.form-what-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-what-list li {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

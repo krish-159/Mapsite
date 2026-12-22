@@ -1,0 +1,215 @@
+/* ============================================================
+   AuthPage.css — Login & Signup Page Styles
+   ============================================================ */
+
+/* Full-page wrapper: centers the card vertically and horizontally */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--navbar-height) + var(--spacing-lg)) var(--spacing-md) var(--spacing-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background decorative orbs */
+.auth-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.auth-orb-1 {
+  width: 400px;
+  height: 400px;
+  background: rgba(124, 110, 247, 0.15);
+  top: 0;
+  left: -100px;
+}
+
+.auth-orb-2 {
+  width: 350px;
+  height: 350px;
+  background: rgba(247, 110, 178, 0.1);
+  bottom: 0;
+  right: -100px;
+}
+
+/* The card that contains the form */
+.auth-container {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo at the top of the card */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: var(--spacing-md);
+}
+
+.auth-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.auth-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: var(--spacing-md);
+  line-height: 1.6;
+}
+
+/* ---- Form Styles ---- */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.form-input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  transition: border-color 0.2s, background 0.2s;
+  outline: none;
+  width: 100%;
+}
+
+.form-input:focus {
+  border-color: var(--accent-purple);
+  background: rgba(124, 110, 247, 0.08);
+}
+
+.form-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ---- Role Selector ---- */
+.role-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.role-option:hover {
+  border-color: var(--border-accent);
+  background: var(--bg-card-hover);
+}
+
+/* When a role is selected, highlight its border */
+.role-selected {
+  border-color: var(--accent-purple) !important;
+  background: rgba(124, 110, 247, 0.08) !important;
+}
+
+/* Hide the default radio button (we style the card instead) */
+.role-option input[type="radio"] {
+  display: none;
+}
+
+.role-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.role-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.role-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ---- Error Message ---- */
+.auth-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #fca5a5;
+}
+
+/* ---- Submit Button ---- */
+.auth-submit-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 14px !important;
+  font-size: 16px !important;
+  margin-top: 8px;
+}
+
+/* ---- Switch Link (Login ↔ Signup) ---- */
+.auth-switch {
+  text-align: center;
+  margin-top: var(--spacing-sm);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.auth-switch-link {
+  color: var(--accent-purple-light);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-switch-link:hover {
+  text-decoration: underline;
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 500px) {
+  .auth-container {
+    padding: var(--spacing-md);
+  }
+}

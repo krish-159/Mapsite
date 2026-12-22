@@ -1,0 +1,142 @@
+/* ============================================================
+   PreviewPage.css — Styles for the Fullscreen Preview Route
+   ============================================================ */
+
+:root {
+  --preview-bar-height: 64px;
+}
+
+.preview-page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+/* Floating Navigation Back Bar */
+.preview-back-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--preview-bar-height);
+  background: rgba(8, 8, 16, 0.92);
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-md);
+  z-index: 10000;
+}
+
+.preview-back-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preview-indicator-dot {
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent-cyan);
+  display: inline-block;
+}
+
+.preview-indicator-text {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.preview-back-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-back-btn {
+  padding: 8px 18px !important;
+  font-size: 13px !important;
+}
+
+.preview-signup-btn {
+  padding: 9px 18px !important;
+  font-size: 13px !important;
+}
+
+/* Fullscreen Preview Content area */
+.preview-page-body {
+  margin-top: var(--preview-bar-height);
+  flex: 1;
+  overflow-y: auto;
+  background-color: #f8f9fa; /* standard color for the generated page background */
+  position: relative;
+}
+
+/* Ensure the generated page occupies 100% of the container */
+.preview-page-body .generated-website {
+  min-height: 100%;
+}
+
+/* Error page styles */
+.preview-error-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  background: var(--bg-primary);
+  padding: var(--spacing-md);
+}
+
+.error-card {
+  padding: var(--spacing-lg);
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: var(--spacing-sm);
+}
+
+.error-card h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.error-card p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 24px;
+}
+
+/* ---- Responsive adjustments ---- */
+@media (max-width: 600px) {
+  .preview-back-bar {
+    padding: 0 var(--spacing-sm);
+  }
+
+  .preview-indicator-text strong {
+    display: none; /* Hide business name on very small screens to fit buttons */
+  }
+
+  .preview-back-btn {
+    padding: 6px 12px !important;
+    font-size: 11px !important;
+  }
+
+  .preview-signup-btn {
+    padding: 7px 12px !important;
+    font-size: 11px !important;
+  }
+}

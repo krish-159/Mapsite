@@ -1,0 +1,275 @@
+/* ============================================================
+   MAPSITE — Global CSS Design System
+   All styling for the AGENCY SITE (not the generated websites)
+   The generated website has its own styles inside AgencyPreview.jsx
+   ============================================================ */
+
+/* --- Import Google Font "Inter" for clean, modern typography --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* --- CSS Variables: The Design System Tokens --- */
+/* These are like "global variables" for our color palette and spacing */
+:root {
+  /* Background colors - fitted to the logo's deep midnight blue */
+  --bg-primary: #030712;
+  --bg-secondary: #080f26;
+  --bg-card: rgba(255, 255, 255, 0.03);
+  --bg-card-hover: rgba(255, 255, 255, 0.06);
+
+  /* Brand colors - fitted to the logo's premium blue/cyan gradient */
+  --accent-purple: #0052ff;      /* Deep primary blue */
+  --accent-purple-light: #4c8cff;
+  --accent-pink: #00d4ff;        /* Vibrant cyan */
+  --accent-cyan: #00f0ff;        /* Neon highlight cyan */
+
+  /* Gradient: used for buttons, highlights, hero text */
+  --gradient-main: linear-gradient(135deg, #0052ff, #00d4ff);
+  --gradient-subtle: linear-gradient(135deg, rgba(0, 82, 255, 0.1), rgba(0, 212, 255, 0.1));
+
+  /* Text colors */
+  --text-primary: #f0f0ff;
+  --text-secondary: #8888aa;
+  --text-muted: #55556e;
+
+  /* Border */
+  --border-color: rgba(255, 255, 255, 0.06);
+  --border-accent: rgba(0, 82, 255, 0.3);
+
+  /* Spacing */
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 48px;
+  --spacing-xl: 80px;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 40px rgba(0, 82, 255, 0.2);
+
+  /* Navbar height */
+  --navbar-height: 70px;
+}
+
+/* --- Global Reset --- */
+/* Remove browser default styles so everything starts fresh */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth; /* Smooth scrolling when clicking anchor links */
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden; /* Prevents horizontal scroll */
+  -webkit-font-smoothing: antialiased; /* Makes fonts look sharper */
+}
+
+/* --- Reusable Utility Classes --- */
+
+/* Container: centers content and limits max width */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+/* Section padding: consistent vertical spacing for all page sections */
+.section {
+  padding: var(--spacing-xl) 0;
+}
+
+/* Primary button: gradient background, used for main CTAs */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 14px 28px;
+  background: var(--gradient-main);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px); /* Slight lift effect on hover */
+  box-shadow: 0 8px 32px rgba(0, 82, 255, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Secondary button: transparent with border */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 13px 27px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-purple);
+  background: rgba(124, 110, 247, 0.1);
+}
+
+/* Gradient text effect: makes text show the purple-to-pink gradient */
+.gradient-text {
+  background: var(--gradient-main);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass card: frosted glass look */
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Section title styling */
+.section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--spacing-sm);
+}
+
+.section-subtitle {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* Badge: small label chip */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(124, 110, 247, 0.15);
+  border: 1px solid rgba(124, 110, 247, 0.3);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-purple-light);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* --- Scrollbar Styling --- */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-purple);
+  border-radius: 3px;
+}
+
+/* --- Loading Spinner --- */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--accent-purple);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Page Fade-in Animation --- */
+.page-enter {
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Scroll Reveal Animations --- */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger delay classes */
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+.delay-500 { transition-delay: 500ms; }
+
+/* --- Star Rating --- */
+.stars {
+  color: #f59e0b;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+/* --- Responsive: Mobile First Media Queries --- */
+@media (max-width: 768px) {
+  :root {
+    --spacing-xl: 50px;
+    --spacing-lg: 30px;
+  }
+
+  .container {
+    padding: 0 var(--spacing-sm);
+  }
+}
