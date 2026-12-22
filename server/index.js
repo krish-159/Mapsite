@@ -37,6 +37,7 @@ import { countTemplates } from "./repositories/templateRepository.js";
 import { countSites } from "./repositories/siteRepository.js";
 import templateRoutes from "./routes/templates.js";
 import siteRoutes from "./routes/sites.js";
+import businessRoutes from "./routes/business.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -53,7 +54,10 @@ const allowedOrigins = (process.env.CORS_ORIGIN || "*")
   .map((origin) => origin.trim());
 
 app.use(cors({ origin: allowedOrigins.includes("*") ? true : allowedOrigins }));
-app.use(express.json({ limit: "1mb" }));
+
+// The scrape and generate endpoints accept the scraped business object, which
+// includes reviews, photos and hours, so the body limit is generous.
+app.use(express.json({ limit: "2mb" }));
 
 // A one-line log per request. Useful during a viva when the examiner
 // asks "how do you know the frontend actually called the API?".
@@ -95,6 +99,7 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/templates", templateRoutes);
 app.use("/api/sites", siteRoutes);
+app.use("/api", businessRoutes);
 
 // Anything else under /api is a 404 in JSON, not an HTML error page.
 app.use("/api", (_req, res) => {

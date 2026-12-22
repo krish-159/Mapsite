@@ -11,12 +11,12 @@
 // points new projects at, and the one verified to work with this project's
 // key in JSON mode (see README, section 5).
 //
-// Override without touching code by setting VITE_GEMINI_MODEL in client/.env.
+// Override without touching code by setting GEMINI_MODEL in server/.env.
 // ============================================================
 
-const env = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : process.env;
-
-export const GEMINI_MODEL = env.VITE_GEMINI_MODEL || "gemini-3.5-flash-lite";
+// The model name lives on the server now, because the Gemini key does:
+// the browser never sees either.
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 /**
  * Read the text out of a generateContent response.

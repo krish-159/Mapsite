@@ -19,8 +19,8 @@ client/                      the React app (Vite)
   src/components/builder/AgencyPreview.jsx  renders a site in the chosen template
   src/services/templateService.js     reads templates from the API
   src/services/siteService.js         saves a generated site to the API
-  src/services/apifyService.js        Apify -> Gemini Search -> mock data
-  src/services/geminiService.js       Gemini -> website JSON -> fallback content
+  src/services/apifyService.js        calls POST /api/scrape (no keys in the browser)
+  src/services/geminiService.js       calls POST /api/generate (no keys in the browser)
   src/data/templateFallback.js        the bundled templates used when the API is down
 
 server/                      the API (Node + Express + Mongoose)
@@ -33,6 +33,9 @@ server/                      the API (Node + Express + Mongoose)
   models/Site.js             a saved generated website
   routes/templates.js        the template endpoints (HTTP only)
   routes/sites.js            the saved-site endpoints (HTTP only)
+  routes/business.js         POST /api/scrape and POST /api/generate (HTTP only)
+  services/businessDataService.js     Apify -> Gemini Search -> mock data
+  services/websiteContentService.js   Gemini -> website JSON -> fallback content
   seed/seedTemplates.js      writes the five starter templates into MongoDB
 
 shared/templates.json        the five starter templates, used by both sides
@@ -107,6 +110,13 @@ dashboard, or sign up as a business owner to reach **Templates** and **My Websit
 | POST | `/api/sites` | save a generated website |
 | GET | `/api/sites?ownerId=...` | that owner's saved sites, newest first |
 | GET | `/api/sites/:id` | one saved site in full |
+| POST | `/api/scrape` | `{ mapsUrl }` -> `{ source, business, steps }` |
+| POST | `/api/generate` | `{ business }` -> `{ source, content }` |
+
+`POST /api/scrape` runs Apify -> Gemini search -> built-in sample and returns which
+one answered in `source` (`apify`, `gemini-search` or `mock`). `POST /api/generate`
+returns the website JSON and says `gemini` or `fallback`. Both keep their keys on
+the server; the browser sends only a URL or a business object.
 
 ```bash
 curl http://localhost:5000/api/health
@@ -163,7 +173,26 @@ indigo professional-services look.
 
 ---
 
-## 5. When the API is not available
+## 5. Where the keys live
+
+Both keys are server-side, in `server/.env`:
+
+| Key | Used by | Why not in the client |
+| --- | --- | --- |
+| `APIFY_TOKEN` | `POST /api/scrape` | it can spend credits |
+| `GEMINI_KEY` | `POST /api/generate` and the search fallback | it is billable |
+
+They must never be renamed with a `VITE_` prefix. Vite copies every `VITE_*`
+variable into the JavaScript it ships, so a `VITE_` key is readable by anyone who
+opens the deployed site. The client holds no keys at all, which is why the built
+bundle contains no `APIFY_TOKEN`, no `GEMINI_KEY` and no `AQ.` string.
+
+Rotating either key is: change the value in `server/.env` locally and in Render's
+environment variables, then redeploy. No code change.
+
+`GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`.
+
+## 6. When the API is not available
 
 Two cases, both handled, both visible in the UI:
 
@@ -183,12 +212,12 @@ the site still saves to localStorage and the dashboard still works.
 
 ---
 
-## 6. Deploy (free tiers)
+## 7. Deploy (free tiers)
 
 Three pieces: **Atlas** (database), **Render** (API), **Vercel** (app).
 Do Render first, because Vercel needs the API URL.
 
-### 6a. Render — the API
+### 7a. Render — the API
 
 1. Sign in at <https://dashboard.render.com> with the GitHub account that owns the repository.
 2. Click the **New** button at the top right.
@@ -204,10 +233,14 @@ Do Render first, because Vercel needs the API URL.
 12. In the **Value** field paste your Atlas connection string (the one from `server/.env`), then click **Add**.
 13. Click **Add Environment Variable** again.
 14. In the **Key** field type `CORS_ORIGIN`, and in the **Value** field type `*` for now. Click **Add**.
-15. Click the **Deploy Web Service** button.
-16. Wait until the log shows `🚀 API listening on`. The service URL is at the top of the page, like `https://mapsite-api.onrender.com`. Copy it.
+15. Click **Add Environment Variable** again.
+16. In the **Key** field type `APIFY_TOKEN`, paste the Apify token in the **Value** field, then click **Add**.
+17. Click **Add Environment Variable** again.
+18. In the **Key** field type `GEMINI_KEY`, paste the Gemini API key in the **Value** field, then click **Add**.
+19. Click the **Deploy Web Service** button.
+20. Wait until the log shows `🚀 API listening on`. The service URL is at the top of the page, like `https://mapsite-api.onrender.com`. Copy it.
 
-### 6b. Vercel — the app
+### 7b. Vercel — the app
 
 1. Sign in at <https://vercel.com> with the same GitHub account.
 2. Click the **Add New** button at the top right.
@@ -218,16 +251,16 @@ Do Render first, because Vercel needs the API URL.
 7. Leave **Framework Preset** as `Vite`, **Build Command** as `npm run build`, **Output Directory** as `dist`.
 8. Click **Environment Variables** to open that section.
 9. In the **Key** field type `VITE_API_URL`.
-10. In the **Value** field paste the Render URL from step 6a.16, then click **Add**.
+10. In the **Value** field paste the Render URL from step 7a.20, then click **Add**.
 11. Click the **Deploy** button.
 12. When the deployment finishes, click **Visit**. The browser opens your live site; copy its URL from the address bar.
 
-### 6c. Close the loop on Render
+### 7c. Close the loop on Render
 
 1. Go back to the Render dashboard and open the `mapsite-api` service.
 2. Click **Environment** in the left sidebar.
 3. Click **Edit** next to `CORS_ORIGIN`.
-4. Replace `*` with your Vercel URL from step 6b.12 (for example `https://mapsite.vercel.app`).
+4. Replace `*` with your Vercel URL from step 7b.12 (for example `https://mapsite.vercel.app`).
 5. Click **Save Changes**. Render redeploys automatically.
 6. When the log shows `🚀 API listening on` again, open the Vercel site, log in, and open **Templates**. The green banner should read "5 templates loaded from the database (mapsite)."
 
@@ -244,6 +277,8 @@ connection string from **Database** → **Connect** → **Drivers** and put it i
 
 ### Free-tier behaviour to expect
 
+- The API is the only place the Apify and Gemini keys exist. Vercel holds just
+  `VITE_API_URL`.
 - The Render service sleeps after about 15 minutes of no traffic. The next
   request takes 30–60 seconds to answer; the gallery shows the waking-up state
   and retries once, then falls back to the bundled templates with a banner if it
@@ -263,6 +298,7 @@ connection string from **Database** → **Connect** → **Drivers** and put it i
 - `client/src/App.jsx` waits for the saved session before rendering routes.
   Without that, refreshing `/templates` or `/builder` bounced a logged-in user to
   the login screen.
-- Apify and Gemini keys are optional. Without them the scraper chain ends at the
-  built-in mock business, which is what a demo uses anyway.
+- Apify and Gemini keys are optional: without them the scrape endpoint answers
+  `source: "mock"` and the generate endpoint answers `source: "fallback"`, and the
+  preview shows a banner saying it is demo data.
 - Template fonts use system fallbacks, so the app needs no font CDN.
