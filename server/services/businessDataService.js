@@ -84,6 +84,10 @@ const MOCK_APIFY_RESPONSE = {
 export async function fetchBusinessData(googleMapsUrl, onStatusUpdate) {
   const update = onStatusUpdate || (() => {});
 
+  // Why the live paths failed, so the API can say it instead of only
+  // "unavailable". Empty string means that path was not the problem.
+  const diagnostics = { apify: null, geminiSearch: null };
+
   // ---- ATTEMPT 1: Apify Google Maps Scraper ----
   try {
     update("🔍 Connecting to Google Maps scraper (Apify)...");
@@ -105,6 +109,7 @@ export async function fetchBusinessData(googleMapsUrl, onStatusUpdate) {
     throw new Error("Apify returned empty dataset");
 
   } catch (apifyError) {
+    diagnostics.apify = apifyError.message;
     console.warn("⚠️ [Apify] Failed:", apifyError.message);
     console.log("🔄 Switching to Gemini Search fallback...");
   }
@@ -119,6 +124,7 @@ export async function fetchBusinessData(googleMapsUrl, onStatusUpdate) {
     }
     throw new Error("Gemini search returned no usable data");
   } catch (geminiError) {
+    diagnostics.geminiSearch = geminiError.message;
     console.warn("⚠️ [Gemini Search] Failed:", geminiError.message);
   }
 
@@ -126,7 +132,7 @@ export async function fetchBusinessData(googleMapsUrl, onStatusUpdate) {
   console.warn("🎭 All methods failed — using mock data as last resort");
   update("⚠️ Using demo data (live scraping unavailable)...");
   await sleep(1000);
-  return { ...MOCK_APIFY_RESPONSE, __demoFallback: true };
+  return { ...MOCK_APIFY_RESPONSE, __demoFallback: true, __diagnostics: diagnostics };
 }
 
 // ============================================================
@@ -264,7 +270,15 @@ async function startApifyRun(googleMapsUrl) {
     }),
   });
   if (!response.ok) {
-    throw new Error(`Apify start failed: HTTP ${response.status}`);
+    // Apify puts the reason in the body ("Invalid token", "monthly usage
+    // limit reached", ...). Without it a 401 and a 402 look the same.
+    let detail = "";
+    try {
+      detail = (await response.text()).replace(/\s+/g, " ").slice(0, 300);
+    } catch (_) {
+      /* body unreadable; the status is still useful */
+    }
+    throw new Error(`Apify start failed: HTTP ${response.status}${detail ? ` - ${detail}` : ""}`);
   }
   const json = await response.json();
   const runId = json?.data?.id;
