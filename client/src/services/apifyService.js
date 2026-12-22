@@ -32,6 +32,8 @@ const BASE_URL = "https://api.apify.com/v2";
 // MOCK DATA — last resort fallback
 // ============================================================
 const MOCK_APIFY_RESPONSE = {
+  // Marks this object as demo data so the preview can say so on screen.
+  __demoFallback: true,
   title: "Spice Garden Restaurant",
   subTitle: "North Indian Restaurant",
   description: "Authentic North Indian cuisine in the heart of Andheri. Famous for our signature butter chicken, dal makhani, and hand-crafted breads from the tandoor. Family dining since 2008.",
@@ -122,7 +124,7 @@ export async function fetchBusinessData(googleMapsUrl, onStatusUpdate) {
   console.warn("🎭 All methods failed — using mock data as last resort");
   update("⚠️ Using demo data (live scraping unavailable)...");
   await sleep(1000);
-  return MOCK_APIFY_RESPONSE;
+  return { ...MOCK_APIFY_RESPONSE, __demoFallback: true };
 }
 
 // ============================================================
@@ -269,7 +271,9 @@ async function startApifyRun(googleMapsUrl) {
 }
 
 async function pollUntilComplete(runId, onStatusUpdate) {
-  const MAX_POLLS = 24; // 24 × 5s = 2 minutes
+  // 60 × 5s = 5 minutes. The actor regularly needs 1-3 minutes for a single
+  // place, and the old 2-minute cap turned normal runs into demo data.
+  const MAX_POLLS = 60;
   for (let i = 0; i < MAX_POLLS; i++) {
     await sleep(5000);
     const elapsed = (i + 1) * 5;

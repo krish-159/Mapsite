@@ -1191,3 +1191,19 @@
   color: var(--text-secondary, #a9a9c8);
   font-size: 13px;
 }
+
+/* Shown when the preview is the built-in demo business instead of the
+   business the user asked for. Deliberately loud: a demo that quietly
+   shows the wrong business is worse than an error. */
+.biz-demo-notice {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  padding: 10px 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: #3b2a00;
+  background: #ffd479;
+  border-bottom: 1px solid #e0b44c;
+}

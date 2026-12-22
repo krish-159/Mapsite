@@ -564,6 +564,15 @@ function AgencyPreview({ websiteContent, apifyData, isLoading, loadingStep, temp
   return (
     <div className={templateClasses} style={themeStyle}>
 
+      {/* Say plainly when this is the built-in sample business rather than
+          the business the user asked for. */}
+      {apifyData.__demoFallback && (
+        <div className="biz-demo-notice">
+          Demo data — live scraping was unavailable for this run, so this preview
+          shows the built-in sample business, not your Google Maps listing.
+        </div>
+      )}
+
       {/* NAVIGATION BAR */}
       <nav className="biz-nav">
         <div className="biz-nav-inner">

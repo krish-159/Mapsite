@@ -50,7 +50,17 @@ function AgencyForm({
       return;
     }
 
-    if (!mapsUrl.includes("google.com/maps") && !mapsUrl.includes("maps.app.goo.gl")) {
+    // A maps.app.goo.gl short link redirects to the real place URL, but the
+    // scraper needs the place URL itself: given the short one it returns no
+    // place and the run is wasted. Catch it here and say what to paste.
+    if (mapsUrl.includes("maps.app.goo.gl") || mapsUrl.includes("goo.gl/maps")) {
+      setErrorMessage(
+        "That is a shortened Google Maps link. Open it once in your browser, then copy the full URL from the address bar (it should contain /maps/place/...) and paste that here."
+      );
+      return;
+    }
+
+    if (!mapsUrl.includes("google.com/maps")) {
       setErrorMessage("This doesn't look like a Google Maps URL. Please paste a valid Google Maps business link.");
       return;
     }
